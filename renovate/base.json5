@@ -89,5 +89,10 @@
       "matchUpdateTypes": ["lockFileMaintenance"],
       "minimumReleaseAge": null
     },
+    {
+      "description": "PyPI always provides release timestamps, so a missing one means a degraded lookup",
+      "matchDatasources": ["pypi"],
+      "minimumReleaseAgeBehaviour": "timestamp-required",
+    },
   ]
 }
