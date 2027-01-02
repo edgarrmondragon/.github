@@ -1,0 +1,121 @@
+# Shared Release Drafter configuration, extended by repositories under
+# edgarrmondragon, reservoir-data and python-backoff with:
+#
+#   _extends: edgarrmondragon/.github:/.github/release-drafter.yml
+#
+# `_extends` does a shallow merge, so a repository that overrides `categories` or
+# `autolabeler` replaces the whole list (or uses the `strategy: append` mapping form).
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+
+categories:
+  - type: 'pre-exclude'
+    when:
+      label: 'skip-changelog'
+
+  - title: '⚠️ Breaking Changes'
+    when:
+      labels:
+        - 'breaking'
+
+  - title: '🚀 Added'
+    when:
+      labels:
+        - 'feature'
+        - 'enhancement'
+
+  - title: '🏎️ Performance'
+    when:
+      label: 'performance'
+
+  - title: '🔄 Changed'
+    when:
+      label: 'changed'
+
+  - title: '🐛 Fixed'
+    when:
+      labels:
+        - 'bug'
+        - 'fix'
+
+  - title: '📚 Documentation'
+    when:
+      label: 'documentation'
+
+  - title: '🧰 Internal'
+    when:
+      labels:
+        - 'internal'
+
+  - title: '🛠️ Maintenance'
+    when:
+      labels:
+        - 'chore'
+        - 'dependencies'
+
+  - type: 'version-resolver'
+    semver-increment: 'minor'
+    when:
+      labels:
+        - 'breaking'
+        - 'feature'
+        - 'enhancement'
+        - 'changed'
+
+  - type: 'version-resolver'
+    semver-increment: 'patch'
+    when:
+      labels:
+        - 'fix'
+        - 'bug'
+        - 'chore'
+        - 'internal'
+        - 'dependencies'
+        - 'documentation'
+        - 'performance'
+
+autolabeler:
+  # Dependabot PRs; Renovate PRs get this label from renovate.json5
+  - label: 'skip-changelog'
+    title:
+      - '/^chore\(deps\): Bump /'
+  # pre-commit.ci has no setting for PR labels, so match its autoupdate PR title
+  - label: 'skip-changelog'
+    title:
+      - '/^chore\(deps\): pre-commit autoupdate$/i'
+  - label: 'breaking'
+    title:
+      - '/^([A-Za-z]+)(\(.+\))?!:/i'
+  - label: 'feature'
+    title:
+      - '/^feat(\(.+\))?:/i'
+  - label: 'fix'
+    title:
+      - '/^fix(\(.+\))?:/i'
+  - label: 'performance'
+    title:
+      - '/^perf(\(.+\))?:/i'
+  - label: 'internal'
+    title:
+      - '/^refactor(\(.+\))?:/i'
+  - label: 'documentation'
+    title:
+      - '/^docs(\(.+\))?:/i'
+  - label: 'dependencies'
+    title:
+      - '/^chore\(deps\)(\(.+\))?:/i'
+  - label: 'chore'
+    title:
+      - '/^(chore|ci|test|build)(\(.+\))?:/i'
+
+category-template: '### $TITLE'
+change-template: '- $CHANGE_TITLE [$CHANGE_REFERENCE]($CHANGE_URL) (from @$CHANGE_AUTHOR)'
+change-title-escapes: '\<*_&'
+
+version-resolver:
+  default: patch
+
+template: |
+  $CHANGES
+
+  **Full Changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_TAG
